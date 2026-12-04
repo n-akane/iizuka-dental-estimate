@@ -103,6 +103,14 @@
   .loan-table tr:not(.ng) { cursor: pointer; }
   .loan-warn { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-bottom: 12px; }
 
+  /* お支払いスケジュール・部位チェック */
+  .sched-card { background: #f0faf8; border: 1px solid #94d0c8; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+  .sched-step { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid #c5e8e2; border-radius: 8px; padding: 10px 12px; margin-top: 6px; }
+  .sched-step .lbl { font-size: 14px; color: #276f66; font-weight: 600; }
+  .sched-step .amt { font-size: 20px; font-weight: 700; color: #276f66; }
+  .tooth-ok { display: inline-block; font-size: 12px; color: #166534; background: #dcfce7; border-radius: 4px; padding: 1px 6px; margin-top: 3px; }
+  .tooth-ng { display: inline-block; font-size: 12px; color: #9a3412; background: #ffedd5; border-radius: 4px; padding: 1px 6px; margin-top: 3px; font-weight: 600; }
+
   /* ===== 印刷専用 ===== */
   #print-estimate { display: none; }
   @media print {
@@ -148,6 +156,13 @@
     .pe-pay-row .pe-net-box { flex: 1; margin-bottom: 0; display: flex; flex-direction: column; justify-content: center; }
     .pe-pay-row .pe-loan { flex: 1.6; margin-bottom: 0; }
     .pe-loan-note { font-size: 9px; color: #64748b; margin-top: 4px; line-height: 1.5; }
+    .pe-sched { border: 1.5px solid #94d0c8; border-radius: 6px; padding: 6px 12px; margin-bottom: 8px; background: #f0faf8; }
+    .pe-sched h3 { font-size: 11px; font-weight: 700; color: #276f66; margin-bottom: 4px; border-bottom: 1px solid #c5e8e2; padding-bottom: 2px; }
+    .pe-sched-step { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; padding: 2px 0; }
+    .pe-sched-step b { font-size: 15px; color: #276f66; }
+    .pe-sched-note { font-size: 9px; color: #475569; margin-top: 2px; }
+    .pe-pay-row .pe-sched { flex: 1; margin-bottom: 0; }
+    .pe-warn { border: 2px solid #dc2626; border-radius: 8px; padding: 24px; text-align: center; font-family: sans-serif; }
     .pe-memo { border: 1px solid #e2e8f0; border-radius: 4px; padding: 6px 8px; margin-bottom: 8px; min-height: 30px; font-size: 10px; line-height: 1.5; }
     .pe-memo-label { font-size: 10px; color: #64748b; margin-bottom: 2px; }
     .pe-notes { font-size: 10px; color: #64748b; line-height: 1.6; }
@@ -163,7 +178,7 @@
   <div class="header-actions">
     <button onclick="showSaveModal()">💾 保存</button>
     <button onclick="showLoadModal()">📂 読込</button>
-    <button onclick="window.print()">🖨️ 印刷</button>
+    <button onclick="printEstimate()">🖨️ 印刷</button>
   </div>
 </div>
 
@@ -350,6 +365,41 @@ function linkToothToItem(toothId, itemId) {
   render();
 }
 function getTeethForItem(itemId) { return itemTeethMap[itemId] || []; }
+// 本数と部位の数を合わせる対象（義歯・矯正・ホワイトニング・骨造成・保険に準ずる・自由入力は対象外）
+const TOOTH_REQUIRED_CATS = ['inlay', 'cr_post', 'cr_ant', 'implant'];
+function itemNeedsTeeth(item) {
+  if (item.custom || item.price === 0) return false;
+  const cat = CATEGORIES.find(c => c.items.some(i => i.id === item.id));
+  return !!cat && TOOTH_REQUIRED_CATS.includes(cat.id);
+}
+function getToothMismatches() {
+  return selectedItems.filter(itemNeedsTeeth)
+    .map(item => ({ item, linked: getTeethForItem(item.id).length }))
+    .filter(x => x.linked !== x.item.qty);
+}
+function toothStatusBadge(item) {
+  if (!itemNeedsTeeth(item)) return '';
+  const n = getTeethForItem(item.id).length;
+  if (n === item.qty) return `<span class="tooth-ok">✓ 部位 ${n}/${item.qty}</span>`;
+  return `<span class="tooth-ng">⚠ 部位 ${n}/${item.qty}${n > item.qty ? '（多い）' : ''}</span>`;
+}
+function printEstimate() {
+  const mm = getToothMismatches();
+  if (mm.length === 0) { window.print(); return; }
+  let h = `<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal-box">
+    <div class="modal-title">⚠ 部位の選択がまだです</div>
+    <div style="font-size:14px;color:#475569;margin-bottom:10px">本数と、歯式図で選んだ部位の数がそろうと印刷できます。</div>`;
+  mm.forEach(x => {
+    h += `<div style="padding:8px 10px;border:1px solid #fed7aa;background:#fff7ed;border-radius:8px;margin-bottom:6px;font-size:14px">
+      <div style="font-weight:600;color:#475569">${x.item.name}</div>
+      <div style="color:#9a3412;margin-top:2px">本数 ${x.item.qty}本 ／ 選んだ部位 ${x.linked}か所</div></div>`;
+  });
+  h += `<div style="display:flex;gap:8px;margin-top:12px">
+      <button onclick="closeModal();switchTab('quote');window.scrollTo(0,0)" style="flex:1;padding:10px;background:#3f9a8e;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit">見積書タブで部位を選ぶ</button>
+      <button onclick="closeModal()" style="padding:10px 16px;background:#fff;color:#475569;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;cursor:pointer;font-family:inherit">閉じる</button>
+    </div></div></div>`;
+  document.getElementById('modal-root').innerHTML = h;
+}
 function closeToothPanel() { activeTooth = null; render(); }
 function toothLabel(id) {
   const q = id.substring(0,2);
@@ -503,7 +553,7 @@ const LOAN = {
   excludeIds: ['home_wh','office_wh'], // ホワイトニングは対象外
 };
 let loanCount = 12;
-let loanDownMode = 'none';   // none | tenth | custom
+let loanDownMode = 'tenth';  // none | tenth | custom（医院の運用：型取り時に1割）
 let loanDownCustom = 0;
 let loanOnQuote = true;
 let loanAge = 0;            // 0 = 未入力
@@ -613,7 +663,7 @@ function loadState(s) {
   selectedTeeth = new Set(s.selectedTeeth || []);
   itemTeethMap = s.itemTeethMap || {};
   activeTooth = null;
-  loanCount = s.loanCount || 12; loanDownMode = s.loanDownMode || 'none';
+  loanCount = s.loanCount || 12; loanDownMode = s.loanDownMode || 'tenth';
   loanDownCustom = s.loanDownCustom || 0; loanOnQuote = s.loanOnQuote !== false; loanAge = s.loanAge || 0;
   openCategories = {}; render();
 }
@@ -778,6 +828,16 @@ function render() {
     <div style="text-align:right"><div style="font-size:12px;">${count}箇所</div></div>
   </div>`;
 
+  // 部位チェック
+  const toothMm = getToothMismatches();
+  if (toothMm.length > 0) {
+    q += `<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:14px;color:#9a3412">
+      <div style="font-weight:700;margin-bottom:4px">⚠ 印刷の前に、本数と同じ数の部位を選んでください</div>
+      ${toothMm.map(x => `<div>・${x.item.name}：本数 ${x.item.qty}本 ／ 部位 ${x.linked}か所</div>`).join('')}
+      <div style="font-size:12px;color:#475569;margin-top:6px">歯式図の歯をタップ → 治療内容にチェック。義歯・矯正・ホワイトニング・骨造成は部位の選択はいりません。</div>
+    </div>`;
+  }
+
   // 歯式図
   q += `<div class="dc-card">
     <h4>歯式図 <span style="font-size:12px;font-weight:400;color:#64748b">（タップで部位を選択→治療内容を紐付け）</span></h4>
@@ -813,7 +873,7 @@ function render() {
     selectedItems.forEach(item => {
       const badge = item.custom ? '<span style="background:#fef3c7;color:#92400e;font-size:12px;padding:1px 6px;border-radius:4px;margin-left:6px">自由入力</span>' : '';
       const teeth = getTeethForItem(item.id);
-      const teethBadge = teeth.length > 0 ? `<div style="font-size:12px;color:#3f9a8e;margin-top:2px">部位: ${teeth.map(t=>toothLabel(t)).join(', ')}</div>` : '';
+      const teethBadge = (teeth.length > 0 ? `<div style="font-size:12px;color:#3f9a8e;margin-top:2px">部位: ${teeth.map(t=>toothLabel(t)).join(', ')}</div>` : '') + toothStatusBadge(item);
       q += `<div style="padding:6px 0;border-bottom:1px solid #f1f5f9">
         <div class="row"><span style="flex:1">${item.name}${badge}${item.qty > 1 ? ' <span style="color:#64748b">×' + item.qty + '</span>' : ''}</span>
         <span style="font-weight:600;flex-shrink:0">¥${fmt(item.price * item.qty)}</span></div>${teethBadge}</div>`;
@@ -834,11 +894,22 @@ function render() {
     </div>`;
   }
 
+  // お支払いスケジュール（型取り時1割・SET時9割）
+  if (total > 0) {
+    const tenth = Math.round(total * 0.1);
+    q += `<div class="sched-card">
+      <div style="font-size:15px;font-weight:700;color:#276f66">お支払いについて</div>
+      <div class="sched-step"><span class="lbl">① 型取りの時（1割）</span><span class="amt">¥${fmt(tenth)}</span></div>
+      <div class="sched-step"><span class="lbl">② セットの時（残り9割）</span><span class="amt">¥${fmt(total - tenth)}</span></div>
+      ${(loanOnQuote && loanPlan) ? `<div style="font-size:12px;color:#475569;margin-top:6px">${loanDownMode === 'tenth' ? '②はデンタルローンでのお支払いもできます（下記）。' : 'デンタルローンをご利用の場合は、下記のお支払い例をご覧ください。'}</div>` : ''}
+    </div>`;
+  }
+
   // デンタルローン
   if (loanOnQuote && loanPlan) {
     q += `<div class="loan-card">
       <div class="loan-title">💳 お支払い方法の例（デンタルローン・実質年率5.8%）</div>
-      ${loan.down > 0 ? `<div class="row" style="font-size:13px"><span>頭金</span><span>¥${fmt(loan.down)}</span></div>` : ''}
+      ${loan.down > 0 ? `<div class="row" style="font-size:13px"><span>${loanDownMode === 'tenth' ? '頭金（型取り時の1割）' : '頭金'}</span><span>¥${fmt(loan.down)}</span></div>` : ''}
       <div class="row" style="font-size:13px"><span>ローンご利用額</span><span>¥${fmt(loan.principal)}</span></div>
       <div style="text-align:center;margin:8px 0 2px;font-size:13px;color:#9f3657">${loanPlan.n}回払い　月々（2回目以降）</div>
       <div style="text-align:center" class="loan-big">¥${fmt(loanPlan.monthly)}</div>
@@ -1084,41 +1155,42 @@ function renderPrintView(total, count, refund, loan, loanPlan) {
         <tr class="total-row"><td colspan="3" style="text-align:right">税込み合計</td><td class="num">¥${fmt(total)}</td></tr>
       </tbody></table></div></div>`;
 
-  let netBox = '', loanBox = '';
-  if (total > 0 && refund.totalRefund > 0) {
-    pe += `<div class="pe-deduction"><h3>医療費控除シミュレーション（参考・年収は仮設定）</h3>
-      <div class="pe-ded-grid">
-        <div class="pe-ded-row"><span>年収設定</span><span>${fmt(annualIncome/10000)}万円（仮）</span></div>
-        <div class="pe-ded-row"><span>所得税率</span><span>${(refund.rate*100).toFixed(0)}%</span></div>
-        <div class="pe-ded-row"><span>医療費控除額</span><span>¥${fmt(refund.cappedDeduction)}</span></div>
-        <div class="pe-ded-row"><span>所得税還付</span><span style="font-weight:700;color:#059669">¥${fmt(refund.incomeTax)}</span></div>
-        <div class="pe-ded-row"><span>住民税軽減</span><span style="font-weight:700;color:#059669">¥${fmt(refund.residentTax)}</span></div>
-      </div>
-      <div class="pe-ded-highlight">合計還付・軽減目安: ¥${fmt(refund.totalRefund)}</div></div>`;
-    netBox = `<div class="pe-net-box"><div class="pe-net-label">医療費控除後の実質負担額（参考）</div><div class="pe-net-amount">¥${fmt(total - refund.totalRefund)}</div></div>`;
+  let schedBox = '', loanBox = '';
+  if (total > 0) {
+    const tenth = Math.round(total * 0.1);
+    schedBox = `<div class="pe-sched"><h3>お支払いについて</h3>
+      <div class="pe-sched-step"><span>① 型取りの時（1割）</span><b>¥${fmt(tenth)}</b></div>
+      <div class="pe-sched-step"><span>② セットの時（残り9割）</span><b>¥${fmt(total - tenth)}</b></div>
+      ${(loanOnQuote && loanPlan) ? `<div class="pe-sched-note">${loanDownMode === 'tenth' ? '②はデンタルローンでのお支払いもできます →' : 'デンタルローンのお支払い例は右をご覧ください →'}</div>` : ''}</div>`;
   }
 
   if (loanOnQuote && loanPlan) {
     loanBox = `<div class="pe-loan"><h3>お支払い方法の例：デンタルローン（アプラス・実質年率5.8%）</h3>
       <div class="pe-loan-main">${loanPlan.n}回払い　月々 <b>¥${fmt(loanPlan.monthly)}</b>（2回目以降）</div>
       <div class="pe-loan-grid">
-        ${loan.down > 0 ? `<div class="pe-ded-row"><span>頭金</span><span>¥${fmt(loan.down)}</span></div>` : ''}
+        ${loan.down > 0 ? `<div class="pe-ded-row"><span>${loanDownMode === 'tenth' ? '頭金（型取り時）' : '頭金'}</span><span>¥${fmt(loan.down)}</span></div>` : ''}
         <div class="pe-ded-row"><span>ご利用額</span><span>¥${fmt(loan.principal)}</span></div>
         <div class="pe-ded-row"><span>1回目</span><span>¥${fmt(loanPlan.first)}</span></div>
         <div class="pe-ded-row"><span>分割手数料</span><span>¥${fmt(loanPlan.fee)}</span></div>
         <div class="pe-ded-row"><span>お支払総額</span><span>¥${fmt(loanPlan.total)}</span></div>
       </div></div>`;
   }
-  if (netBox && loanBox) pe += `<div class="pe-pay-row">${netBox}${loanBox}</div>`;
-  else pe += netBox + loanBox;
+  if (schedBox && loanBox) pe += `<div class="pe-pay-row">${schedBox}${loanBox}</div>`;
+  else pe += schedBox + loanBox;
 
   if (memo) pe += `<div><div class="pe-memo-label">備考</div><div class="pe-memo">${memo.replace(/\n/g,'<br>')}</div></div>`;
 
-  pe += `<div class="pe-notes">※ 表示価格はすべて税込です。医療費控除は簡易シミュレーションであり、実際の還付額は年収等により異なります。<br>
+  pe += `<div class="pe-notes">※ 表示価格はすべて税込です。<br>
     ※ 本見積は現時点での診断に基づいて作成しております。治療の進行状況やお口の状態の変化により、治療内容および費用が変更となる場合がございます。<br>
     ※ 追加処置が必要となった場合は別途費用が発生することがあります。${(loanOnQuote && loanPlan) ? '<br>※ デンタルローンは目安です（審査あり）。正式な金額はお申込み時にご確認ください。分割手数料は医療費控除の対象外です。' : ''}</div>`;
   pe += `<div class="pe-footer"><div>有効期限: 発行日より3ヶ月</div><div style="text-align:right">いいづか歯科医院　TEL 0279-22-0808</div></div>`;
 
+  const mm = getToothMismatches();
+  if (mm.length > 0) {
+    pe = `<div class="pe-warn"><div style="font-size:18px;font-weight:700;color:#dc2626;margin-bottom:10px">部位の選択がまだのため印刷できません</div>
+      <div style="font-size:13px;margin-bottom:8px">見積書タブの歯式図で、本数と同じ数の部位を選んでください。</div>
+      ${mm.map(x => `<div style="font-size:13px">・${x.item.name}：本数 ${x.item.qty}本 ／ 部位 ${x.linked}か所</div>`).join('')}</div>`;
+  }
   document.getElementById('print-estimate').innerHTML = pe;
 }
 
