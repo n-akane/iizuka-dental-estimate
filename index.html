@@ -552,7 +552,9 @@ const LOAN = {
   counts: [3,6,10,12,15,18,24,36,48,60,84,120],
   excludeIds: ['home_wh','office_wh'], // ホワイトニングは対象外
 };
-let loanCount = 12;
+let loanCount = null;        // null = おまかせ（希望額以内で最短の回数を自動選択）
+let loanBudget = 10000;      // 月々のご希望額
+const LOAN_AUTO_MAX = 60;    // おまかせで選ぶ回数の上限（5年）
 let loanDownMode = 'tenth';  // none | tenth | custom（医院の運用：型取り時に1割）
 let loanDownCustom = 0;
 let loanOnQuote = true;
@@ -592,12 +594,21 @@ function getLoanSummary() {
     if (p.ageNg) p.ok = false;
     return p;
   });
-  const sel = plans.find(p => p.n === loanCount);
+  const okPlans = plans.filter(p => p.ok);
+  const capped = okPlans.filter(p => p.n <= LOAN_AUTO_MAX);
+  // おまかせ：希望額以内に収まる最短の回数（上限60回）。収まらなければ上限内で月々が最も低い回数
+  const withinBudget = capped.find(p => p.monthly <= loanBudget) || null;
+  const autoPlan = withinBudget || capped[capped.length - 1] || okPlans[0] || null;
+  const manual = loanCount ? (okPlans.find(p => p.n === loanCount) || null) : null;
+  const sel = manual || autoPlan;
+  const isAuto = !manual;
   const longest = [...plans].reverse().find(p => p.ok) || null;
-  return { base, excluded, down, principal, plans, sel, longest, maxByAge, eligible: principal >= LOAN.minAmount && !(loanAge >= 80) };
+  return { base, excluded, down, principal, plans, sel, isAuto, withinBudget, longest, maxByAge, eligible: principal >= LOAN.minAmount && !(loanAge >= 80) };
 }
 const fmtRate = (bp) => (bp / 100).toFixed(2) + '%';
 function setLoanCount(n) { loanCount = n; render(); }
+function setLoanAuto() { loanCount = null; render(); }
+function setLoanBudget(v) { loanBudget = v > 0 ? Math.floor(v) : 10000; loanCount = null; render(); }
 function setLoanDownMode(m) { loanDownMode = m; render(); }
 function setLoanDownCustom(v) { loanDownCustom = v; render(); }
 function setLoanOnQuote(v) { loanOnQuote = v; render(); }
@@ -651,7 +662,7 @@ function showToast(msg) {
 }
 
 function getState() {
-  return { patientName, doctorName, planDate, memo, selectedItems: JSON.parse(JSON.stringify(selectedItems)), annualIncome, otherMedical, insuranceReimbursement, customCounter, selectedTeeth: Array.from(selectedTeeth), itemTeethMap: JSON.parse(JSON.stringify(itemTeethMap)), loanCount, loanDownMode, loanDownCustom, loanOnQuote, loanAge };
+  return { patientName, doctorName, planDate, memo, selectedItems: JSON.parse(JSON.stringify(selectedItems)), annualIncome, otherMedical, insuranceReimbursement, customCounter, selectedTeeth: Array.from(selectedTeeth), itemTeethMap: JSON.parse(JSON.stringify(itemTeethMap)), loanCount, loanDownMode, loanDownCustom, loanOnQuote, loanAge, loanBudget };
 }
 function loadState(s) {
   patientName = s.patientName || ''; doctorName = s.doctorName || '';
@@ -663,7 +674,7 @@ function loadState(s) {
   selectedTeeth = new Set(s.selectedTeeth || []);
   itemTeethMap = s.itemTeethMap || {};
   activeTooth = null;
-  loanCount = s.loanCount || 12; loanDownMode = s.loanDownMode || 'tenth';
+  loanCount = s.loanCount || null; loanBudget = s.loanBudget || 10000; loanDownMode = s.loanDownMode || 'tenth';
   loanDownCustom = s.loanDownCustom || 0; loanOnQuote = s.loanOnQuote !== false; loanAge = s.loanAge || 0;
   openCategories = {}; render();
 }
@@ -734,7 +745,7 @@ function render() {
   const { total, count } = getTotals();
   const refund = calcRefund(total, otherMedical, insuranceReimbursement, annualIncome);
   const loan = getLoanSummary();
-  const loanPlan = (loan.sel && loan.sel.ok) ? loan.sel : null;
+  const loanPlan = loan.sel || null;
 
   // ===== 補綴を選ぶタブ =====
   let est = '';
@@ -1063,10 +1074,21 @@ function renderLoanTab(loan, loanPlan, refund) {
     h += `<div class="loan-warn">ローンご利用額が3万円（税込）未満のため、デンタルローンはご利用いただけません。</div>`;
   }
 
+  // 月々のご希望額（おまかせ）
+  const bb = (v) => `<button class="preset-btn ${loanBudget === v ? 'active' : ''}" onclick="setLoanBudget(${v})">¥${fmt(v)}</button>`;
+  h += `<div class="card"><h4 style="margin:0 0 10px;font-size:15px;color:#475569">月々のご希望額</h4>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${bb(5000)}${bb(10000)}${bb(15000)}${bb(20000)}${bb(30000)}</div>
+    <div style="display:flex;align-items:center;gap:8px"><input type="number" class="input-field" style="flex:0 0 140px" value="${loanBudget}" onchange="setLoanBudget(Number(this.value))" step="1000"><span style="font-size:14px;color:#475569">円以内</span></div>
+    <div style="font-size:12px;color:#64748b;margin-top:8px">「月々いくらくらいなら無理がないですか？」とお聞きして入力してください。ご希望額以内に収まる、いちばん短い回数（最長${LOAN_AUTO_MAX}回）を自動で選びます。</div>
+    ${loan.eligible && loanPlan ? (loan.isAuto
+      ? `<div style="margin-top:10px;padding:8px 10px;background:#fff5f6;border:1px solid #fbcfd6;border-radius:8px;font-size:14px;color:#9f3657">${loan.withinBudget ? `おまかせ：月々¥${fmt(loanBudget)}以内で最短の <b>${loanPlan.n}回</b>（月々¥${fmt(loanPlan.monthly)}）` : `ご希望額以内に収まる回数が${LOAN_AUTO_MAX}回までにありません。いちばん月々が低い <b>${loanPlan.n}回</b>（月々¥${fmt(loanPlan.monthly)}）を表示しています`}</div>`
+      : `<div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:14px;color:#475569"><span>回数を手動で選んでいます（${loanPlan.n}回）</span><button onclick="setLoanAuto()" style="padding:6px 12px;border:1px solid #f4a3b4;background:#fff;color:#9f3657;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;flex-shrink:0">おまかせに戻す</button></div>`) : ''}
+  </div>`;
+
   // 回数を選ぶ
   h += `<div class="card"><h4 style="margin:0 0 10px;font-size:15px;color:#475569">お支払い回数</h4><div class="loan-count-grid">`;
   loan.plans.forEach(p => {
-    const cls = !p.ok ? 'ng' : (p.n === loanCount ? 'active' : '');
+    const cls = !p.ok ? 'ng' : (loanPlan && p.n === loanPlan.n ? 'active' : '');
     const m = !loan.eligible ? '—' : (p.ok ? '¥' + fmt(p.monthly) : p.ngLabel);
     h += `<button class="loan-count-btn ${cls}" ${p.ok ? `onclick="setLoanCount(${p.n})"` : 'disabled'}><div class="n">${p.n}回</div><div class="m">${m}</div></button>`;
   });
@@ -1086,8 +1108,6 @@ function renderLoanTab(loan, loanPlan, refund) {
       <div style="font-size:12px;color:#64748b;margin-top:6px">アドオン率 ${fmtRate(loanPlan.bp)}　／　1回目は端数分が加わります</div>
       ${refund.totalRefund > 0 ? `<div style="margin-top:10px;padding-top:8px;border-top:1px dashed #fbcfd6;font-size:13px;color:#15803d">医療費控除の還付・軽減目安 −¥${fmt(refund.totalRefund)}（年収${fmt(annualIncome/10000)}万円<span class="kari-badge">仮</span>）</div>` : ''}
     </div>`;
-  } else if (loan.eligible && loan.sel && !loan.sel.ok) {
-    h += `<div class="loan-warn">${loan.sel.n}回払いは${loan.sel.ngReason}、選べません。回数を選び直してください。</div>`;
   }
 
   // 回数ごとの比較表
@@ -1095,7 +1115,7 @@ function renderLoanTab(loan, loanPlan, refund) {
     h += `<div class="card"><h4 style="margin:0 0 10px;font-size:15px;color:#475569">回数ごとの比較</h4>
       <table class="loan-table"><thead><tr><th>回数</th><th>月々<br>(2回目〜)</th><th>1回目</th><th>手数料</th><th>お支払総額</th></tr></thead><tbody>`;
     loan.plans.forEach(p => {
-      const cls = !p.ok ? 'ng' : (p.n === loanCount ? 'active' : '');
+      const cls = !p.ok ? 'ng' : (loanPlan && p.n === loanPlan.n ? 'active' : '');
       h += p.ok
         ? `<tr class="${cls}" onclick="setLoanCount(${p.n})"><td>${p.n}回</td><td>¥${fmt(p.monthly)}</td><td>¥${fmt(p.first)}</td><td>¥${fmt(p.fee)}</td><td>¥${fmt(p.total)}</td></tr>`
         : `<tr class="ng"><td>${p.n}回</td><td colspan="4" style="text-align:center">${p.ngLabel}（${p.ngReason}）</td></tr>`;
