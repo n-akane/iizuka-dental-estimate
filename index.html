@@ -108,65 +108,72 @@
   .sched-step { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid #c5e8e2; border-radius: 8px; padding: 10px 12px; margin-top: 6px; }
   .sched-step .lbl { font-size: 14px; color: #276f66; font-weight: 600; }
   .sched-step .amt { font-size: 20px; font-weight: 700; color: #276f66; }
-  .tooth-ok { display: inline-block; font-size: 12px; color: #166534; background: #dcfce7; border-radius: 4px; padding: 1px 6px; margin-top: 3px; }
-  .tooth-ng { display: inline-block; font-size: 12px; color: #9a3412; background: #ffedd5; border-radius: 4px; padding: 1px 6px; margin-top: 3px; font-weight: 600; }
-
-  /* ===== 印刷専用 ===== */
+  .sched-whnote { font-size: 12px; color: #9a6b12; margin-top: 6px; }
+  .ded-out { font-size: 13px; color: #9a6b12; background: #fff8e6; border: 1px solid #f6e3b4; border-radius: 10px; padding: 10px 12px; line-height: 1.6; margin-bottom: 16px; }
   #print-estimate { display: none; }
+  /* 印刷用見積書（画面外での高さ計測にも使うため @media print の外に置く） */
+  .pe-root { padding: 4mm 0; font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'MS PMincho', serif; color: #1a1a1a; font-size: 11px; box-sizing: border-box; }
+  #pe-measure { position: absolute; left: -10000px; top: 0; visibility: hidden; }
+  .pe-root.no-chart .pe-chart-col { display: none; }
+  .pe-title { text-align: center; font-size: 22px; font-weight: 700; letter-spacing: 6px; margin-bottom: 6px; border-bottom: 3px double #1a1a1a; padding-bottom: 10px; }
+  .pe-subtitle { text-align: center; font-size: 11px; color: #666; margin-bottom: 14px; }
+  .pe-meta { display: flex; justify-content: space-between; margin-bottom: 14px; align-items: flex-end; }
+  .pe-patient { font-size: 18px; font-weight: 700; border-bottom: 1px solid #1a1a1a; padding-bottom: 2px; min-width: 200px; }
+  .pe-info-right { text-align: right; font-size: 11px; line-height: 1.8; }
+  .pe-info-right span { border-bottom: 1px solid #ccc; padding-bottom: 1px; }
+  .pe-total-box { background: #e6f5f2; border: 2px solid #276f66; border-radius: 6px; padding: 10px 16px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .pe-total-label { font-size: 13px; font-weight: 600; }
+  .pe-total-amount { font-size: 22px; font-weight: 700; color: #276f66; }
+  .pe-body { display: flex; gap: 16px; margin-bottom: 10px; }
+  .pe-chart-col { flex: 0 0 180px; }
+  .pe-table-col { flex: 1; }
+  .pe-chart-title { font-size: 10px; font-weight: 600; text-align: center; margin-bottom: 4px; color: #475569; }
+  .pe-table { width: 100%; border-collapse: collapse; font-size: 10px; }
+  .pe-table th { background: #e6f5f2; border: 1px solid #94a3b8; padding: 5px 6px; font-weight: 600; text-align: center; font-size: 10px; }
+  .pe-table td { border: 1px solid #cbd5e1; padding: 4px 6px; }
+  .pe-table td.num { text-align: right; white-space: nowrap; }
+  .pe-table td.center { text-align: center; }
+  .pe-table tr.empty-row td { height: 20px; }
+  .pe-table tr.sum-row td { border-top: 2px solid #1a1a1a; font-weight: 700; background: #f8fafc; }
+  .pe-table tr.total-row td { border-top: 2px solid #276f66; font-weight: 700; font-size: 12px; background: #f0faf8; }
+  .pe-deduction { border: 1px solid #86efac; border-radius: 6px; padding: 10px 12px; margin-bottom: 8px; background: #f0fdf4; }
+  .pe-deduction h3 { font-size: 11px; font-weight: 700; color: #166534; margin-bottom: 6px; border-bottom: 1px solid #bbf7d0; padding-bottom: 3px; }
+  .pe-ded-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 16px; font-size: 10px; }
+  .pe-ded-row { display: flex; justify-content: space-between; }
+  .pe-ded-highlight { font-size: 13px; font-weight: 700; color: #059669; text-align: center; margin-top: 6px; padding-top: 6px; border-top: 1px solid #86efac; }
+  .pe-net-box { background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 6px; padding: 8px 12px; text-align: center; margin-bottom: 8px; }
+  .pe-net-label { font-size: 10px; color: #92400e; }
+  .pe-net-amount { font-size: 18px; font-weight: 700; color: #92400e; }
+  .pe-loan { border: 1px solid #f4a3b4; border-radius: 6px; padding: 5px 12px; margin-bottom: 6px; background: #fff5f6; }
+  .pe-loan h3 { font-size: 10.5px; font-weight: 700; color: #9f3657; margin-bottom: 2px; border-bottom: 1px solid #fbcfd6; padding-bottom: 2px; }
+  .pe-loan-main { text-align: center; font-size: 11px; color: #9f3657; margin: 1px 0 2px; }
+  .pe-loan-main b { font-size: 16px; color: #c2416a; }
+  .pe-loan-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px 14px; font-size: 10px; }
+  .pe-pay-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: stretch; }
+  .pe-pay-row .pe-net-box { flex: 1; margin-bottom: 0; display: flex; flex-direction: column; justify-content: center; }
+  .pe-pay-row .pe-loan { flex: 1.6; margin-bottom: 0; }
+  .pe-loan-note { font-size: 9px; color: #64748b; margin-top: 4px; line-height: 1.5; }
+  .pe-sched { border: 1.5px solid #94d0c8; border-radius: 6px; padding: 6px 12px; margin-bottom: 8px; background: #f0faf8; }
+  .pe-sched h3 { font-size: 11px; font-weight: 700; color: #276f66; margin-bottom: 4px; border-bottom: 1px solid #c5e8e2; padding-bottom: 2px; }
+  .pe-sched-step { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; padding: 2px 0; }
+  .pe-sched-step b { font-size: 15px; color: #276f66; }
+  .pe-sched-note { font-size: 9px; color: #475569; margin-top: 2px; }
+  .pe-sched-sub { font-size: 9.5px; font-weight: 700; color: #276f66; margin-top: 3px; }
+  .pe-sched-wh { border-top: 1px dashed #c5e8e2; margin-top: 2px; padding-top: 3px; }
+  .pe-sched-wh > span:first-child { font-weight: 700; color: #9a6b12; }
+  .pe-sched-wh b { font-size: 12px; color: #9a6b12; }
+  .pe-pay-row .pe-sched { flex: 1; margin-bottom: 0; }
+  .pe-warn { border: 2px solid #dc2626; border-radius: 8px; padding: 24px; text-align: center; font-family: sans-serif; }
+  .pe-memo { border: 1px solid #e2e8f0; border-radius: 4px; padding: 6px 8px; margin-bottom: 8px; min-height: 30px; font-size: 10px; line-height: 1.5; }
+  .pe-memo-label { font-size: 10px; color: #64748b; margin-bottom: 2px; }
+  .pe-notes { font-size: 10px; color: #64748b; line-height: 1.6; }
+  .pe-footer { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 8px; padding-top: 6px; border-top: 1px solid #e2e8f0; font-size: 10px; color: #64748b; }
   @media print {
-    @page { size: A4 portrait; margin: 18mm 20mm; }
+    @page { size: A4 portrait; margin: 14mm 18mm; }
+    .toast-msg, #modal-root { display: none !important; }
     body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-size: 11px; }
     .header, .tabs, .content, #modal-root { display: none !important; }
-    #print-estimate { display: block !important; padding: 4mm 0; font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'MS PMincho', serif; color: #1a1a1a; }
-    .pe-title { text-align: center; font-size: 22px; font-weight: 700; letter-spacing: 6px; margin-bottom: 6px; border-bottom: 3px double #1a1a1a; padding-bottom: 10px; }
-    .pe-subtitle { text-align: center; font-size: 11px; color: #666; margin-bottom: 14px; }
-    .pe-meta { display: flex; justify-content: space-between; margin-bottom: 14px; align-items: flex-end; }
-    .pe-patient { font-size: 18px; font-weight: 700; border-bottom: 1px solid #1a1a1a; padding-bottom: 2px; min-width: 200px; }
-    .pe-info-right { text-align: right; font-size: 11px; line-height: 1.8; }
-    .pe-info-right span { border-bottom: 1px solid #ccc; padding-bottom: 1px; }
-    .pe-total-box { background: #e6f5f2; border: 2px solid #276f66; border-radius: 6px; padding: 10px 16px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
-    .pe-total-label { font-size: 13px; font-weight: 600; }
-    .pe-total-amount { font-size: 22px; font-weight: 700; color: #276f66; }
-    .pe-body { display: flex; gap: 16px; margin-bottom: 10px; }
-    .pe-chart-col { flex: 0 0 180px; }
-    .pe-table-col { flex: 1; }
-    .pe-chart-title { font-size: 10px; font-weight: 600; text-align: center; margin-bottom: 4px; color: #475569; }
-    .pe-table { width: 100%; border-collapse: collapse; font-size: 10px; }
-    .pe-table th { background: #e6f5f2; border: 1px solid #94a3b8; padding: 5px 6px; font-weight: 600; text-align: center; font-size: 10px; }
-    .pe-table td { border: 1px solid #cbd5e1; padding: 4px 6px; }
-    .pe-table td.num { text-align: right; white-space: nowrap; }
-    .pe-table td.center { text-align: center; }
-    .pe-table tr.empty-row td { height: 20px; }
-    .pe-table tr.sum-row td { border-top: 2px solid #1a1a1a; font-weight: 700; background: #f8fafc; }
-    .pe-table tr.total-row td { border-top: 2px solid #276f66; font-weight: 700; font-size: 12px; background: #f0faf8; }
-    .pe-deduction { border: 1px solid #86efac; border-radius: 6px; padding: 10px 12px; margin-bottom: 8px; background: #f0fdf4; }
-    .pe-deduction h3 { font-size: 11px; font-weight: 700; color: #166534; margin-bottom: 6px; border-bottom: 1px solid #bbf7d0; padding-bottom: 3px; }
-    .pe-ded-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 16px; font-size: 10px; }
-    .pe-ded-row { display: flex; justify-content: space-between; }
-    .pe-ded-highlight { font-size: 13px; font-weight: 700; color: #059669; text-align: center; margin-top: 6px; padding-top: 6px; border-top: 1px solid #86efac; }
-    .pe-net-box { background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 6px; padding: 8px 12px; text-align: center; margin-bottom: 8px; }
-    .pe-net-label { font-size: 10px; color: #92400e; }
-    .pe-net-amount { font-size: 18px; font-weight: 700; color: #92400e; }
-    .pe-loan { border: 1px solid #f4a3b4; border-radius: 6px; padding: 5px 12px; margin-bottom: 6px; background: #fff5f6; }
-    .pe-loan h3 { font-size: 10.5px; font-weight: 700; color: #9f3657; margin-bottom: 2px; border-bottom: 1px solid #fbcfd6; padding-bottom: 2px; }
-    .pe-loan-main { text-align: center; font-size: 11px; color: #9f3657; margin: 1px 0 2px; }
-    .pe-loan-main b { font-size: 16px; color: #c2416a; }
-    .pe-loan-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px 14px; font-size: 10px; }
-    .pe-pay-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: stretch; }
-    .pe-pay-row .pe-net-box { flex: 1; margin-bottom: 0; display: flex; flex-direction: column; justify-content: center; }
-    .pe-pay-row .pe-loan { flex: 1.6; margin-bottom: 0; }
-    .pe-loan-note { font-size: 9px; color: #64748b; margin-top: 4px; line-height: 1.5; }
-    .pe-sched { border: 1.5px solid #94d0c8; border-radius: 6px; padding: 6px 12px; margin-bottom: 8px; background: #f0faf8; }
-    .pe-sched h3 { font-size: 11px; font-weight: 700; color: #276f66; margin-bottom: 4px; border-bottom: 1px solid #c5e8e2; padding-bottom: 2px; }
-    .pe-sched-step { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; padding: 2px 0; }
-    .pe-sched-step b { font-size: 15px; color: #276f66; }
-    .pe-sched-note { font-size: 9px; color: #475569; margin-top: 2px; }
-    .pe-pay-row .pe-sched { flex: 1; margin-bottom: 0; }
-    .pe-warn { border: 2px solid #dc2626; border-radius: 8px; padding: 24px; text-align: center; font-family: sans-serif; }
-    .pe-memo { border: 1px solid #e2e8f0; border-radius: 4px; padding: 6px 8px; margin-bottom: 8px; min-height: 30px; font-size: 10px; line-height: 1.5; }
-    .pe-memo-label { font-size: 10px; color: #64748b; margin-bottom: 2px; }
-    .pe-notes { font-size: 10px; color: #64748b; line-height: 1.6; }
-    .pe-footer { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 8px; padding-top: 6px; border-top: 1px solid #e2e8f0; font-size: 10px; color: #64748b; }
+    #print-estimate { display: block !important; }
   }
 </style>
 </head>
@@ -198,7 +205,7 @@
   <div id="page-loan" class="hidden"></div>
 </div>
 
-<div id="print-estimate"></div>
+<div id="print-estimate" class="pe-root"></div>
 
 <script>
 
@@ -383,15 +390,37 @@ function toothStatusBadge(item) {
   if (n === item.qty) return `<span class="tooth-ok">✓ 部位 ${n}/${item.qty}</span>`;
   return `<span class="tooth-ng">⚠ 部位 ${n}/${item.qty}${n > item.qty ? '（多い）' : ''}</span>`;
 }
+// 印刷を必ずA4 1枚に収める：①空行を減らす ②歯式図を省く（部位は各項目の下に表示） ③全体を少し縮小
+const PE_PAGE_W = (210 - 36) * 96 / 25.4, PE_PAGE_H = (297 - 28) * 96 / 25.4 * 0.97;
+function fitPrintToOnePage() {
+  const el = document.getElementById('print-estimate');
+  el.style.zoom = ''; el.classList.remove('no-chart');
+  if (el.querySelector('.pe-warn')) return;
+  let m = document.getElementById('pe-measure');
+  if (!m) { m = document.createElement('div'); m.id = 'pe-measure'; m.className = 'pe-root'; document.body.appendChild(m); }
+  m.className = 'pe-root'; m.style.width = PE_PAGE_W + 'px'; m.innerHTML = el.innerHTML;
+  const fits = z => { m.style.width = (PE_PAGE_W / z) + 'px'; return m.offsetHeight * z <= PE_PAGE_H; };
+  let z = 1;
+  if (!fits(1)) {
+    const empties = m.querySelectorAll('tr.empty-row'); let removed = 0;
+    for (const tr of empties) { tr.remove(); removed++; if (fits(1)) break; }
+    const real = el.querySelectorAll('tr.empty-row'); for (let k = 0; k < removed; k++) real[k].remove();
+    if (!fits(1)) { m.classList.add('no-chart'); el.classList.add('no-chart'); }
+    while (!fits(z) && z > 0.5) z = Math.round((z - 0.02) * 100) / 100;
+  }
+  el.style.zoom = z < 1 ? z : '';
+  m.innerHTML = '';
+}
 function printEstimate() {
+  render(); // 患者名・担当医・作成日・メモの最新の入力を印刷に反映
   const mm = getToothMismatches();
-  if (mm.length === 0) { window.print(); return; }
+  if (mm.length === 0) { fitPrintToOnePage(); window.print(); return; }
   let h = `<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal-box">
     <div class="modal-title">⚠ 部位の選択がまだです</div>
     <div style="font-size:14px;color:#475569;margin-bottom:10px">本数と、歯式図で選んだ部位の数がそろうと印刷できます。</div>`;
   mm.forEach(x => {
     h += `<div style="padding:8px 10px;border:1px solid #fed7aa;background:#fff7ed;border-radius:8px;margin-bottom:6px;font-size:14px">
-      <div style="font-weight:600;color:#475569">${x.item.name}</div>
+      <div style="font-weight:600;color:#475569">${esc(x.item.name)}</div>
       <div style="color:#9a3412;margin-top:2px">本数 ${x.item.qty}本 ／ 選んだ部位 ${x.linked}か所</div></div>`;
   });
   h += `<div style="display:flex;gap:8px;margin-top:12px">
@@ -516,24 +545,41 @@ function getTaxRate(taxableIncome) {
   for (const b of TAX_BRACKETS) { if (taxableIncome >= b.min && taxableIncome < b.max) return b.rate; }
   return 0.45;
 }
+// 給与所得控除（令和8年分〜：最低保障額 本則69万円＋特例5万円＝74万円）
 function getSalaryDeduction(income) {
-  if (income <= 1625000) return 550000;
-  if (income <= 1800000) return income * 0.4 - 100000;
-  if (income <= 3600000) return income * 0.3 + 80000;
-  if (income <= 6600000) return income * 0.2 + 440000;
-  if (income <= 8500000) return income * 0.1 + 1100000;
-  return 1950000;
+  let d;
+  if (income <= 1800000) d = income * 0.4 - 100000;
+  else if (income <= 3600000) d = income * 0.3 + 80000;
+  else if (income <= 6600000) d = income * 0.2 + 440000;
+  else if (income <= 8500000) d = income * 0.1 + 1100000;
+  else d = 1950000;
+  d = Math.max(d, 690000);
+  if (income >= 691000 && income < 2200000) d += 50000; // 令和8・9年分の特例
+  return Math.min(Math.floor(d), income);
+}
+// 所得税の基礎控除（令和8年分・9年分）
+function getBasicDeduction(totalIncome) {
+  if (totalIncome <= 4890000) return 1040000;
+  if (totalIncome <= 6550000) return 670000;
+  if (totalIncome <= 23500000) return 620000;
+  if (totalIncome <= 24000000) return 480000;
+  if (totalIncome <= 24500000) return 320000;
+  if (totalIncome <= 25000000) return 160000;
+  return 0;
 }
 function calcRefund(totalWithTax, otherMed, reimbursement, income) {
   const total = totalWithTax + otherMed;
   const net = Math.max(0, total - reimbursement);
-  const taxable = Math.max(0, income - getSalaryDeduction(income) - 480000);
-  const threshold = Math.min(Math.floor(taxable * 0.05), 100000);
+  // 総所得金額等（給与のみの方＝給与所得控除後の金額）
+  const salaryIncome = Math.max(0, income - getSalaryDeduction(income));
+  // 足切り額：10万円 と 総所得金額等の5％ のいずれか低い方
+  const threshold = Math.min(Math.floor(salaryIncome * 0.05), 100000);
   const ded = Math.min(Math.max(0, net - threshold), 2000000);
+  const taxable = Math.max(0, salaryIncome - getBasicDeduction(salaryIncome));
   const rate = getTaxRate(taxable);
   const incomeTax = Math.floor(ded * rate);
   const residentTax = Math.floor(ded * 0.10);
-  return { cappedDeduction: ded, rate, incomeTax, residentTax, totalRefund: incomeTax + residentTax, taxable, threshold };
+  return { cappedDeduction: ded, rate, incomeTax, residentTax, totalRefund: incomeTax + residentTax, taxable, threshold, salaryIncome, net, eligible: ded > 0 };
 }
 function getTotals() {
   let total = 0, count = 0;
@@ -614,6 +660,21 @@ function setLoanDownCustom(v) { loanDownCustom = v; render(); }
 function setLoanOnQuote(v) { loanOnQuote = v; render(); }
 function setLoanAge(v) { loanAge = Math.max(0, Math.floor(v || 0)); render(); }
 
+// ===== お支払いスケジュール =====
+// 補綴など：型取り時に1割、セット時に9割
+// ホワイトニング（ホーム・オフィス）：1割はなし。前金5,000円＋残り
+const WH_DEPOSIT = 5000;
+function getPaySchedule() {
+  let pros = 0, wh = 0, whCount = 0;
+  for (const it of selectedItems) {
+    const s = it.price * it.qty;
+    if (isLoanExcluded(it)) { wh += s; whCount += it.qty; } else pros += s;
+  }
+  const tenth = Math.round(pros * 0.1);
+  const whDeposit = Math.min(wh, WH_DEPOSIT * whCount);
+  return { pros, tenth, prosRest: pros - tenth, wh, whDeposit, whRest: wh - whDeposit };
+}
+
 // ===== 項目操作 =====
 function addItem(catIdx, itemIdx) {
   const item = CATEGORIES[catIdx].items[itemIdx];
@@ -645,6 +706,9 @@ function addCustom() {
   render();
 }
 
+// HTMLに入れる文字のエスケープ（名前やメモに " < > & が入っても表示が崩れないように）
+function esc(v) { return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
 // ===== 状態管理 =====
 function setPatient(v) { patientName = v; const sama = document.querySelector('.est-sama'); if(sama) sama.textContent = v ? '様' : ''; }
 function setDoctor(v) { doctorName = v; }
@@ -656,7 +720,7 @@ function setReimbursement(v) { insuranceReimbursement = v; render(); }
 function toggleCategory(id) { openCategories[id] = !openCategories[id]; render(); }
 
 function showToast(msg) {
-  const d = document.createElement('div');
+  const d = document.createElement('div'); d.className = 'toast-msg';
   d.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#276f66;color:#fff;padding:10px 24px;border-radius:10px;font-size:14px;font-weight:600;z-index:2000;box-shadow:0 4px 12px rgba(0,0,0,0.2);';
   d.textContent = msg; document.body.appendChild(d); setTimeout(() => d.remove(), 2000);
 }
@@ -688,14 +752,14 @@ function showSaveModal() {
   const defName = name + ' ' + planDate;
   let h = `<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal-box">
     <div class="modal-title">💾 見積もりを保存</div>
-    <div class="save-input-row"><input id="save-name" class="input-field" value="${defName}" placeholder="保存名を入力"><button onclick="doSave()">保存</button></div>`;
+    <div class="save-input-row"><input id="save-name" class="input-field" value="${esc(defName)}" placeholder="保存名を入力"><button onclick="doSave()">保存</button></div>`;
   const list = getSavedList();
   if (list.length > 0) {
     h += '<div style="font-size:13px;color:#64748b;margin-bottom:8px">既存データをクリックで上書き</div>';
     list.forEach((s, i) => {
       let t = 0; (s.data.selectedItems || []).forEach(it => t += it.price * it.qty);
-      h += `<div class="save-list-item" onclick="document.getElementById('save-name').value='${s.name.replace(/'/g, "\\'")}'" style="cursor:pointer">
-        <div class="info"><div class="name">${s.name}</div><div class="date">${s.savedAt}</div><div class="detail">合計 ¥${fmt(t)}</div></div></div>`;
+      h += `<div class="save-list-item" data-n="${esc(s.name)}" onclick="document.getElementById('save-name').value=this.dataset.n" style="cursor:pointer">
+        <div class="info"><div class="name">${esc(s.name)}</div><div class="date">${s.savedAt}</div><div class="detail">合計 ¥${fmt(t)}</div></div></div>`;
     });
   }
   h += '</div></div>';
@@ -721,7 +785,7 @@ function showLoadModal() {
     list.forEach((s, i) => {
       let t = 0; (s.data.selectedItems || []).forEach(it => t += it.price * it.qty);
       h += `<div class="save-list-item"><div class="info" onclick="doLoad(${i})" style="cursor:pointer">
-        <div class="name">${s.name}</div><div class="date">${s.savedAt}</div><div class="detail">合計 ¥${fmt(t)}</div>
+        <div class="name">${esc(s.name)}</div><div class="date">${s.savedAt}</div><div class="detail">合計 ¥${fmt(t)}</div>
       </div><button class="del-save-btn" onclick="event.stopPropagation();doDelete(${i})">削除</button></div>`;
     });
   }
@@ -754,7 +818,12 @@ function render() {
     <div style="text-align:right"><div style="font-size:12px;">選択数</div><div style="font-size:20px;font-weight:600">${count}箇所</div></div>
   </div>`;
 
-  if (total > 0) {
+  if (total > 0 && !refund.eligible) {
+    est += `<div class="ded-out">
+      <div style="font-weight:700">医療費控除の対象外です（足切り額 ¥${fmt(refund.threshold)} 以下）</div>
+      <div>あと <b>¥${fmt(refund.threshold - refund.net + 1)}</b> 以上で対象になります。ご家族の医療費・通院の交通費も合算できます。</div>
+    </div>`;
+  } else if (total > 0) {
     est += `<div class="refund-bar">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <div><div style="font-size:12px;color:#92400e">医療費控除後の実質負担額</div><div style="font-size:22px;font-weight:700;color:#92400e">¥${fmt(total - refund.totalRefund)}</div></div>
@@ -780,7 +849,7 @@ function render() {
     </div>`;
     selectedItems.forEach(item => {
       est += `<div class="selected-item">
-        <div style="flex:1;min-width:0"><span style="font-size:14px;font-weight:500">${item.name}${item.custom ? ' <span style="background:#fef3c7;color:#92400e;font-size:12px;padding:1px 6px;border-radius:4px">自由入力</span>' : ''}</span></div>
+        <div style="flex:1;min-width:0"><span style="font-size:14px;font-weight:500">${esc(item.name)}${item.custom ? ' <span style="background:#fef3c7;color:#92400e;font-size:12px;padding:1px 6px;border-radius:4px">自由入力</span>' : ''}</span></div>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
           <button class="qty-btn" onclick="changeQty('${item.id}',-1)">−</button>
           <span style="font-size:15px;font-weight:600;min-width:20px;text-align:center">${item.qty}</span>
@@ -805,7 +874,7 @@ function render() {
       cat.items.forEach((item, ii) => {
         const pl = item.price === 0 ? '保険' : `¥${fmt(item.price)}`;
         const pc = item.price === 0 ? '#64748b' : '#276f66';
-        est += `<button class="cat-item" onclick="addItem(${ci},${ii})"><span>${item.name}</span>
+        est += `<button class="cat-item" onclick="addItem(${ci},${ii})"><span>${esc(item.name)}</span>
           <div style="text-align:right;flex-shrink:0;margin-left:8px"><div style="font-weight:600;color:${pc}">${pl}</div>${item.price > 0 ? '<div style="font-size:12px;color:#64748b">税込</div>' : ''}</div></button>`;
       });
       est += '</div>';
@@ -827,8 +896,8 @@ function render() {
   // 患者情報
   q += `<div class="est-patient-section">
     <div class="est-patient-row">
-      <div class="est-field"><label>患者名</label><input class="est-name-input" value="${patientName}" oninput="setPatient(this.value)" placeholder="患者名"><span class="est-sama">${patientName ? '様' : ''}</span></div>
-      <div class="est-field"><label>担当Dr</label><input value="${doctorName}" oninput="setDoctor(this.value)" placeholder="Dr." style="width:100px"></div>
+      <div class="est-field"><label>患者名</label><input class="est-name-input" value="${esc(patientName)}" oninput="setPatient(this.value)" placeholder="患者名"><span class="est-sama">${patientName ? '様' : ''}</span></div>
+      <div class="est-field"><label>担当Dr</label><input value="${esc(doctorName)}" oninput="setDoctor(this.value)" placeholder="Dr." style="width:100px"></div>
       <div class="est-field"><label>作成日</label><input type="date" value="${planDate}" onchange="setPlanDate(this.value)" style="width:140px"></div>
     </div>
   </div>`;
@@ -844,7 +913,7 @@ function render() {
   if (toothMm.length > 0) {
     q += `<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:14px;color:#9a3412">
       <div style="font-weight:700;margin-bottom:4px">⚠ 印刷の前に、本数と同じ数の部位を選んでください</div>
-      ${toothMm.map(x => `<div>・${x.item.name}：本数 ${x.item.qty}本 ／ 部位 ${x.linked}か所</div>`).join('')}
+      ${toothMm.map(x => `<div>・${esc(x.item.name)}：本数 ${x.item.qty}本 ／ 部位 ${x.linked}か所</div>`).join('')}
       <div style="font-size:12px;color:#475569;margin-top:6px">歯式図の歯をタップ → 治療内容にチェック。義歯・矯正・ホワイトニング・骨造成は部位の選択はいりません。</div>
     </div>`;
   }
@@ -866,7 +935,7 @@ function render() {
       const linked = teeth.includes(activeTooth);
       q += `<div onclick="linkToothToItem('${activeTooth}','${item.id}')" style="display:flex;align-items:center;gap:8px;padding:6px 8px;margin-bottom:3px;background:${linked?'#d4eeea':'#fff'};border:1px solid ${linked?'#6fbdb2':'#e2e8f0'};border-radius:6px;cursor:pointer;font-size:13px">
         <span style="width:18px;height:18px;border-radius:4px;border:2px solid ${linked?'#3f9a8e':'#cbd5e1'};background:${linked?'#3f9a8e':'#fff'};display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;font-size:12px">${linked?'✓':''}</span>
-        <span style="flex:1">${item.name}</span>
+        <span style="flex:1">${esc(item.name)}</span>
         <span style="color:#64748b;flex-shrink:0">¥${fmt(item.price)}</span>
       </div>`;
     });
@@ -886,7 +955,7 @@ function render() {
       const teeth = getTeethForItem(item.id);
       const teethBadge = (teeth.length > 0 ? `<div style="font-size:12px;color:#3f9a8e;margin-top:2px">部位: ${teeth.map(t=>toothLabel(t)).join(', ')}</div>` : '') + toothStatusBadge(item);
       q += `<div style="padding:6px 0;border-bottom:1px solid #f1f5f9">
-        <div class="row"><span style="flex:1">${item.name}${badge}${item.qty > 1 ? ' <span style="color:#64748b">×' + item.qty + '</span>' : ''}</span>
+        <div class="row"><span style="flex:1">${esc(item.name)}${badge}${item.qty > 1 ? ' <span style="color:#64748b">×' + item.qty + '</span>' : ''}</span>
         <span style="font-weight:600;flex-shrink:0">¥${fmt(item.price * item.qty)}</span></div>${teethBadge}</div>`;
     });
     const taxExcl = Math.round(total / 1.1); const tax = total - taxExcl;
@@ -905,15 +974,20 @@ function render() {
     </div>`;
   }
 
-  // お支払いスケジュール（型取り時1割・SET時9割）
+  // お支払いスケジュール（補綴：型取り時1割・SET時9割。ホワイトニングは1割なしのため段階表示しない）
   if (total > 0) {
-    const tenth = Math.round(total * 0.1);
-    q += `<div class="sched-card">
-      <div style="font-size:15px;font-weight:700;color:#276f66">お支払いについて</div>
-      <div class="sched-step"><span class="lbl">① 型取りの時（1割）</span><span class="amt">¥${fmt(tenth)}</span></div>
-      <div class="sched-step"><span class="lbl">② セットの時（残り9割）</span><span class="amt">¥${fmt(total - tenth)}</span></div>
-      ${(loanOnQuote && loanPlan) ? `<div style="font-size:12px;color:#475569;margin-top:6px">${loanDownMode === 'tenth' ? '②はデンタルローンでのお支払いもできます（下記）。' : 'デンタルローンをご利用の場合は、下記のお支払い例をご覧ください。'}</div>` : ''}
-    </div>`;
+    const ps = getPaySchedule();
+    const whNote = ps.wh > 0 ? `<div class="sched-whnote">※ ホワイトニング（¥${fmt(ps.wh)}）は、1割のお預かりはありません。デンタルローンの対象外です。</div>` : '';
+    if (ps.pros > 0) {
+      q += `<div class="sched-card">
+        <div style="font-size:15px;font-weight:700;color:#276f66">お支払いについて${ps.wh > 0 ? `<span style="font-size:12px;font-weight:400;color:#475569">　ホワイトニングを除く ¥${fmt(ps.pros)}</span>` : ''}</div>
+        <div class="sched-step"><span class="lbl">① 型取りの時（1割）</span><span class="amt">¥${fmt(ps.tenth)}</span></div>
+        <div class="sched-step"><span class="lbl">② セットの時（残り9割）</span><span class="amt">¥${fmt(ps.prosRest)}</span></div>
+        ${(loanOnQuote && loanPlan) ? `<div style="font-size:12px;color:#475569;margin-top:6px">${loanDownMode === 'tenth' ? '②はデンタルローンでのお支払いもできます（下記）。' : 'デンタルローンでのお支払いもできます（下記）。'}</div>` : ''}
+        ${whNote}</div>`;
+    } else if (whNote) {
+      q += `<div class="sched-card" style="padding:10px 14px">${whNote}</div>`;
+    }
   }
 
   // デンタルローン
@@ -935,7 +1009,7 @@ function render() {
 
   // メモ
   q += `<div class="card"><h4 style="margin:0 0 8px;font-size:15px;color:#475569">備考・メモ</h4>
-    <div class="est-memo"><textarea placeholder="治療に関する備考やメモを入力" oninput="setMemo(this.value)">${memo}</textarea></div></div>`;
+    <div class="est-memo"><textarea placeholder="治療に関する備考やメモを入力" oninput="setMemo(this.value)">${esc(memo)}</textarea></div></div>`;
 
   q += `<div style="font-size:12px;color:#64748b;line-height:1.6">
     ※ 表示価格はすべて税込です。<br>
@@ -986,12 +1060,14 @@ function render() {
       <div class="row"><span>その他の医療費</span><span style="font-weight:600">¥${fmt(otherMedical)}</span></div>
       <div class="row" style="border-top:1px solid #e2e8f0;padding-top:6px;margin-top:2px"><span>合計医療費</span><span style="font-weight:700;color:#276f66">¥${fmt(totalMed)}</span></div>
       <div class="row"><span>− 保険補填額</span><span>¥${fmt(insuranceReimbursement)}</span></div>
+      <div class="row"><span>− 足切り額 <span style="font-size:11px;color:#94a3b8">（10万円／所得200万円未満は所得の5％）</span></span><span>¥${fmt(refund.threshold)}</span></div>
       <div class="row" style="border-top:2px solid #3f9a8e;padding-top:8px;margin-top:4px"><span style="font-weight:700;color:#276f66">医療費控除額</span><span style="font-weight:700;font-size:16px;color:#276f66">¥${fmt(refund.cappedDeduction)}</span></div>
     </div></div>`;
 
   ded += `<div class="card" style="background:linear-gradient(135deg, #f0faf8 0%, #f0fdf4 100%)">
     <h4 style="margin:0 0 12px;font-size:15px;color:#475569">還付金の目安<span class="kari-badge">仮</span></h4>
     <div style="display:flex;flex-direction:column;gap:4px;font-size:14px">
+      <div class="row"><span>給与所得（給与所得控除後）</span><span>¥${fmt(refund.salaryIncome)}</span></div>
       <div class="row"><span>推定課税所得</span><span>¥${fmt(refund.taxable)}</span></div>
       <div class="row"><span>所得税率</span><span style="font-weight:600;color:#7c3aed">${(refund.rate * 100).toFixed(0)}%</span></div>
       <div class="row" style="margin-top:6px"><span>所得税の還付目安</span><span style="font-weight:600;color:#059669">¥${fmt(refund.incomeTax)}</span></div>
@@ -999,6 +1075,12 @@ function render() {
       <div class="row" style="border-top:2px solid #059669;padding-top:8px;margin-top:6px"><span style="font-weight:700;font-size:15px;color:#059669">合計還付・軽減目安</span><span style="font-weight:700;font-size:18px;color:#059669">¥${fmt(refund.totalRefund)}</span></div>
     </div></div>`;
 
+  if (total > 0 && !refund.eligible) {
+    ded += `<div class="ded-out" style="margin-bottom:12px">
+      <div style="font-weight:700">医療費控除の対象外です</div>
+      <div>年間の医療費（保険補填後）¥${fmt(refund.net)} が足切り額 ¥${fmt(refund.threshold)} 以下のため、控除はありません。あと <b>¥${fmt(refund.threshold - refund.net + 1)}</b> 以上で対象になります。「その他の年間医療費」にご家族の医療費や通院の交通費を入れて確認できます。</div>
+    </div>`;
+  }
   if (total > 0 && refund.totalRefund > 0) {
     ded += `<div style="background:linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);border-radius:10px;padding:16px;border:1px solid #f59e0b;text-align:center;margin-bottom:12px">
       <div style="font-size:14px;color:#92400e;margin-bottom:4px">医療費控除後の実質負担額</div>
@@ -1011,14 +1093,15 @@ function render() {
     ded += `<div class="card"><h4 style="margin:0 0 10px;font-size:15px;color:#475569">選択した治療内容</h4><div style="display:flex;flex-direction:column;gap:2px;font-size:14px">`;
     selectedItems.forEach(item => {
       const badge = item.custom ? '<span style="background:#fef3c7;color:#92400e;font-size:12px;padding:1px 6px;border-radius:4px;margin-left:6px">自由入力</span>' : '';
-      ded += `<div class="row" style="padding:6px 0;border-bottom:1px solid #f1f5f9"><span style="flex:1">${item.name}${badge}${item.qty > 1 ? ' <span style="color:#64748b">×' + item.qty + '</span>' : ''}</span><span style="font-weight:600;flex-shrink:0">¥${fmt(item.price * item.qty)}</span></div>`;
+      ded += `<div class="row" style="padding:6px 0;border-bottom:1px solid #f1f5f9"><span style="flex:1">${esc(item.name)}${badge}${item.qty > 1 ? ' <span style="color:#64748b">×' + item.qty + '</span>' : ''}</span><span style="font-weight:600;flex-shrink:0">¥${fmt(item.price * item.qty)}</span></div>`;
     });
     ded += `<div class="row" style="padding-top:8px;margin-top:4px;border-top:2px solid #e2e8f0"><span style="font-weight:700;color:#276f66">合計</span><span style="font-weight:700;color:#276f66">¥${fmt(total)}</span></div></div></div>`;
   }
 
   ded += `<div style="font-size:12px;color:#64748b;line-height:1.6">
     ※ 上記は概算です。実際の金額は個人の状況により異なります。<br>
-    ※ 給与所得控除・基礎控除のみ考慮した簡易計算です。<br>
+    ※ 給与所得控除・基礎控除（令和8・9年分）のみ考慮した簡易計算です。社会保険料控除などは含みません。<br>
+    ※ ご家族（生計を一にする方）の医療費や、通院の交通費も合算できます。<br>
     ※ 年収は仮設定です。正確な還付額は税理士等にご相談ください。<br>
     ※ 医療費控除の上限は200万円です。</div>`;
 
@@ -1149,7 +1232,7 @@ function renderPrintView(total, count, refund, loan, loanPlan) {
   selectedItems.forEach(item => {
     const teeth = getTeethForItem(item.id);
     const teethStr = teeth.length > 0 ? `<div style="font-size:9px;color:#3f9a8e">${teeth.map(t=>toothLabel(t)).join(', ')}</div>` : '';
-    rows += `<tr><td>${item.name}${item.custom ? ' <span style="font-size:9px;color:#92400e">[自由]</span>' : ''}${teethStr}</td>
+    rows += `<tr><td>${esc(item.name)}${item.custom ? ' <span style="font-size:9px;color:#92400e">[自由]</span>' : ''}${teethStr}</td>
       <td class="center">${item.qty}</td><td class="num">¥${fmt(item.price)}</td><td class="num">¥${fmt(item.price * item.qty)}</td></tr>`;
   });
   for (let i = selectedItems.length; i < 8; i++) rows += '<tr class="empty-row"><td></td><td></td><td></td><td></td></tr>';
@@ -1158,10 +1241,10 @@ function renderPrintView(total, count, refund, loan, loanPlan) {
   pe += `<div style="text-align:center;margin-bottom:10px"><img src="${CLINIC_LOGO}" style="height:36px" alt="いいづか歯科医院"></div><div class="pe-title">自費診療お見積書</div>`;
   // subtitle removed
   pe += `<div class="pe-meta">
-    <div><div class="pe-patient">${patientName ? patientName + ' 様' : '　　　　　　　　 様'}</div></div>
+    <div><div class="pe-patient">${patientName ? esc(patientName) + ' 様' : '　　　　　　　　 様'}</div></div>
     <div class="pe-info-right">
       <div>作成日: <span>${dateStr || '　　年　　月　　日'}</span></div>
-      <div>担当医: <span>${doctorName || '　　　　　　'}</span></div>
+      <div>担当医: <span>${esc(doctorName) || '　　　　　　'}</span></div>
     </div></div>`;
 
   pe += `<div class="pe-total-box"><div class="pe-total-label">お見積り合計金額（税込）</div><div class="pe-total-amount">¥${fmt(total)}</div></div>`;
@@ -1176,11 +1259,11 @@ function renderPrintView(total, count, refund, loan, loanPlan) {
       </tbody></table></div></div>`;
 
   let schedBox = '', loanBox = '';
-  if (total > 0) {
-    const tenth = Math.round(total * 0.1);
-    schedBox = `<div class="pe-sched"><h3>お支払いについて</h3>
-      <div class="pe-sched-step"><span>① 型取りの時（1割）</span><b>¥${fmt(tenth)}</b></div>
-      <div class="pe-sched-step"><span>② セットの時（残り9割）</span><b>¥${fmt(total - tenth)}</b></div>
+  const ps = getPaySchedule();
+  if (ps.pros > 0) {
+    schedBox = `<div class="pe-sched"><h3>お支払いについて${ps.wh > 0 ? '<span style="font-weight:400;font-size:9px">（ホワイトニングを除く）</span>' : ''}</h3>
+      <div class="pe-sched-step"><span>① 型取りの時（1割）</span><b>¥${fmt(ps.tenth)}</b></div>
+      <div class="pe-sched-step"><span>② セットの時（残り9割）</span><b>¥${fmt(ps.prosRest)}</b></div>
       ${(loanOnQuote && loanPlan) ? `<div class="pe-sched-note">${loanDownMode === 'tenth' ? '②はデンタルローンでのお支払いもできます →' : 'デンタルローンのお支払い例は右をご覧ください →'}</div>` : ''}</div>`;
   }
 
@@ -1198,22 +1281,24 @@ function renderPrintView(total, count, refund, loan, loanPlan) {
   if (schedBox && loanBox) pe += `<div class="pe-pay-row">${schedBox}${loanBox}</div>`;
   else pe += schedBox + loanBox;
 
-  if (memo) pe += `<div><div class="pe-memo-label">備考</div><div class="pe-memo">${memo.replace(/\n/g,'<br>')}</div></div>`;
+  if (memo) pe += `<div><div class="pe-memo-label">備考</div><div class="pe-memo">${esc(memo).replace(/\n/g,'<br>')}</div></div>`;
 
   pe += `<div class="pe-notes">※ 表示価格はすべて税込です。<br>
     ※ 本見積は現時点での診断に基づいて作成しております。治療の進行状況やお口の状態の変化により、治療内容および費用が変更となる場合がございます。<br>
-    ※ 追加処置が必要となった場合は別途費用が発生することがあります。${(loanOnQuote && loanPlan) ? '<br>※ デンタルローンは目安です（審査あり）。正式な金額はお申込み時にご確認ください。分割手数料は医療費控除の対象外です。' : ''}</div>`;
+    ※ 追加処置が必要となった場合は別途費用が発生することがあります。${ps.wh > 0 ? '<br>※ ホワイトニングは、1割のお預かりはありません。デンタルローンの対象外です。' : ''}${(loanOnQuote && loanPlan) ? '<br>※ デンタルローンは目安です（審査あり）。正式な金額はお申込み時にご確認ください。分割手数料は医療費控除の対象外です。' : ''}</div>`;
   pe += `<div class="pe-footer"><div>有効期限: 発行日より3ヶ月</div><div style="text-align:right">いいづか歯科医院　TEL 0279-22-0808</div></div>`;
 
   const mm = getToothMismatches();
   if (mm.length > 0) {
     pe = `<div class="pe-warn"><div style="font-size:18px;font-weight:700;color:#dc2626;margin-bottom:10px">部位の選択がまだのため印刷できません</div>
       <div style="font-size:13px;margin-bottom:8px">見積書タブの歯式図で、本数と同じ数の部位を選んでください。</div>
-      ${mm.map(x => `<div style="font-size:13px">・${x.item.name}：本数 ${x.item.qty}本 ／ 部位 ${x.linked}か所</div>`).join('')}</div>`;
+      ${mm.map(x => `<div style="font-size:13px">・${esc(x.item.name)}：本数 ${x.item.qty}本 ／ 部位 ${x.linked}か所</div>`).join('')}</div>`;
   }
   document.getElementById('print-estimate').innerHTML = pe;
 }
 
+// Ctrl+P（ブラウザの印刷）でも最新の入力を反映
+window.addEventListener('beforeprint', () => { render(); fitPrintToOnePage(); });
 render();
 
 </script>
