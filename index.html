@@ -72,6 +72,7 @@
   .save-list-item .name { font-size: 14px; font-weight: 600; color: #276f66; }
   .save-list-item .date { font-size: 12px; color: #64748b; }
   .save-list-item .detail { font-size: 12px; color: #64748b; margin-top: 2px; }
+  .print-save-btn { padding: 6px 12px; margin-right: 6px; border: 1px solid #94d0c8; background: #f0faf8; color: #276f66; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; flex-shrink: 0; white-space: nowrap; }
   .del-save-btn { padding: 4px 10px; border: 1px solid #fca5a5; background: #fef2f2; color: #dc2626; border-radius: 6px; font-size: 12px; cursor: pointer; font-family: inherit; }
 
   /* 仮設定バッジ */
@@ -778,7 +779,8 @@ function doSave() {
 function showLoadModal() {
   const list = getSavedList();
   let h = `<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal-box">
-    <div class="modal-title">📂 保存した見積もりを読み込む</div>`;
+    <div class="modal-title">📂 保存した見積もりを読み込む</div>
+    <div style="font-size:12px;color:#64748b;margin:-4px 0 10px">名前をタップで読み込み／「印刷」でそのまま見積書を印刷できます</div>`;
   if (list.length === 0) {
     h += '<div style="text-align:center;padding:30px;color:#64748b"><div style="font-size:32px;margin-bottom:8px">📭</div><div style="font-size:14px">保存データなし</div></div>';
   } else {
@@ -786,13 +788,19 @@ function showLoadModal() {
       let t = 0; (s.data.selectedItems || []).forEach(it => t += it.price * it.qty);
       h += `<div class="save-list-item"><div class="info" onclick="doLoad(${i})" style="cursor:pointer">
         <div class="name">${esc(s.name)}</div><div class="date">${s.savedAt}</div><div class="detail">合計 ¥${fmt(t)}</div>
-      </div><button class="del-save-btn" onclick="event.stopPropagation();doDelete(${i})">削除</button></div>`;
+      </div><button class="print-save-btn" onclick="event.stopPropagation();doLoadPrint(${i})">🖨 印刷</button><button class="del-save-btn" onclick="event.stopPropagation();doDelete(${i})">削除</button></div>`;
     });
   }
   h += '</div></div>';
   document.getElementById('modal-root').innerHTML = h;
 }
 function doLoad(idx) { const list = getSavedList(); if (list[idx]) { loadState(list[idx].data); closeModal(); showToast('読み込みました'); } }
+// 保存した見積もりを読み込んで、そのまま印刷
+function doLoadPrint(idx) {
+  const list = getSavedList(); if (!list[idx]) return;
+  loadState(list[idx].data); closeModal(); switchTab('quote');
+  printEstimate();
+}
 function doDelete(idx) { if (!confirm('削除しますか？')) return; const list = getSavedList(); list.splice(idx, 1); setSavedList(list); showLoadModal(); }
 function closeModal() { document.getElementById('modal-root').innerHTML = ''; }
 
